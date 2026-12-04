@@ -2786,7 +2786,7 @@ const targetMonthKey =
                   <th className="border p-3">捐款人</th>
                   <th className="border p-3">聯絡電話</th>
                   <th className="border p-3">認捐金額</th>
-                  <th className="border p-3">匯款末五碼</th>
+                  <th className="border p-3">匯款末五碼/現金收款人</th>
                   <th className="border p-3">捐款狀態</th>
                   <th className="border p-3">操作</th>
                 </tr>
@@ -2890,7 +2890,9 @@ const targetMonthKey =
                       </td>
 
                       <td className="border p-3">
-                        {item.donorAccountLast5 || "未填寫"}
+                        {item.paymentMethod === "cash"
+                          ? item.cashReceiver || "未填寫"
+                          : item.donorAccountLast5 || "未填寫"}
                       </td>
 
                       <td className="border p-3">

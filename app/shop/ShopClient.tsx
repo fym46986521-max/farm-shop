@@ -1676,23 +1676,7 @@ if (!liff.isLoggedIn()) {
 {/* 現金支付 */}
 {paymentMethod === "cash" && (
   <div className="space-y-4 rounded-xl border border-orange-200 bg-orange-50 p-4">
-    <div>
-      <label className="mb-2 block font-bold text-gray-700">
-        捐款金額
-        <span className="text-red-500">*</span>
-      </label>
-
-      <input
-        type="number"
-        min="1"
-        step="1"
-        value={cashReceivedAmount}
-        onChange={(e) => setCashReceivedAmount(e.target.value)}
-        placeholder="請輸入要捐款的金額"
-        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-black"
-      />
-    </div>
-
+    
     <div>
       <label className="mb-2 block font-bold text-gray-700">
         收款人員
@@ -1703,7 +1687,7 @@ if (!liff.isLoggedIn()) {
         type="text"
         value={cashReceiver}
         onChange={(e) => setCashReceiver(e.target.value)}
-        placeholder="請輸入收取您捐款人員/領隊姓名(請直接跟人員/領隊確認)"
+        placeholder="請輸入收取您捐款的人員/領隊姓名"
         maxLength={50}
         className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-black"
       />
