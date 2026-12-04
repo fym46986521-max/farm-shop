@@ -1843,13 +1843,6 @@ if (!liff.isLoggedIn()) {
           </div>
 
           <div className="flex justify-between">
-            <span>現金收款金額</span>
-            <span className="font-bold text-orange-600">
-              NT${Number(cashReceivedAmount).toLocaleString("en-US")}
-            </span>
-          </div>
-
-          <div className="flex justify-between">
             <span>收款人員</span>
             <span className="font-bold">
               {cashReceiver}
@@ -1859,7 +1852,7 @@ if (!liff.isLoggedIn()) {
         </div>
 
         <div className="mt-4 rounded-xl bg-white p-3 text-sm leading-7 text-gray-600">
-          已選擇現金支付，不需要銀行轉帳。請確認現金收款金額及收款人員資料正確。
+          已選擇現金支付，不需要銀行轉帳。請確認本次認捐金額及收款人員資料正確。
         </div>
 
       </div>
