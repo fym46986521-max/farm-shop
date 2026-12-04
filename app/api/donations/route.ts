@@ -228,6 +228,18 @@ export async function POST(req: Request) {
       typeof body.donorAccountLast5 === "string"
         ? body.donorAccountLast5.trim()
         : "";
+    // 付款方式
+      const paymentMethod =
+        body.paymentMethod === "cash" ? "cash" : "bank_transfer";
+
+      // 現金收款金額
+      const cashReceivedAmount = Number(body.cashReceivedAmount || 0);
+
+      // 現金收款人員
+      const cashReceiver =
+        typeof body.cashReceiver === "string"
+          ? body.cashReceiver.trim()
+          : "";
     // 是否需要寄送收據及感謝狀
       const needsReceipt = body.needsReceipt === true;
 
@@ -272,12 +284,34 @@ const amount =
       );
     }
 
-    if (!/^\d{5}$/.test(donorAccountLast5)) {
-      return NextResponse.json(
-        { error: "請輸入正確的 5 位數字帳號末碼" },
-        { status: 400 }
-      );
-    }
+    // 依照付款方式進行驗證
+if (paymentMethod === "bank_transfer") {
+  if (!/^\d{5}$/.test(donorAccountLast5)) {
+    return NextResponse.json(
+      { error: "請輸入正確的 5 位數字帳號末碼" },
+      { status: 400 }
+    );
+  }
+}
+
+if (paymentMethod === "cash") {
+  if (
+    !Number.isSafeInteger(cashReceivedAmount) ||
+    cashReceivedAmount <= 0
+  ) {
+    return NextResponse.json(
+      { error: "請輸入正確的現金收款金額" },
+      { status: 400 }
+    );
+  }
+
+  if (!cashReceiver || cashReceiver.length > 50) {
+    return NextResponse.json(
+      { error: "請輸入正確的現金收款人員" },
+      { status: 400 }
+    );
+  }
+}
 
     if (
   donationType === "free" &&
@@ -316,7 +350,15 @@ const docRef = await adminDb
     units,
     amount,
     donationType,
-    donorAccountLast5,
+
+    // 付款資料
+    paymentMethod,
+    donorAccountLast5:
+      paymentMethod === "bank_transfer" ? donorAccountLast5 : "",
+    cashReceivedAmount:
+      paymentMethod === "cash" ? cashReceivedAmount : 0,
+    cashReceiver:
+      paymentMethod === "cash" ? cashReceiver : "",
 
     // 收據及感謝狀寄送資料
     needsReceipt,

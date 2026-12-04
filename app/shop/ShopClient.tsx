@@ -503,26 +503,47 @@ setDonationTotalPages(
     alert("請輸入正確的台灣手機號碼");
     return;
   }
+
   if (needReceipt && !receiptAddress.trim()) {
     alert("請填寫收據及感謝狀的寄送地址");
     return;
   }
-  if (!/^\d{5}$/.test(donorAccountLast5)) {
-    alert("請輸入正確的 5 位數字帳號末碼");
-    return;
+
+  // 依付款方式驗證資料
+  if (paymentMethod === "bank_transfer") {
+    if (!/^\d{5}$/.test(donorAccountLast5.trim())) {
+      alert("請輸入正確的 5 位數字帳號末碼");
+      return;
+    }
   }
 
+  if (paymentMethod === "cash") {
+    if (!cashReceiver.trim()) {
+      alert("請輸入收款人員");
+      return;
+    }
+
+    if (
+      !Number.isSafeInteger(Number(cashReceivedAmount)) ||
+      Number(cashReceivedAmount) <= 0
+    ) {
+      alert("請輸入正確的現金收款金額");
+      return;
+    }
+  }
+
+  // 認捐單位數驗證
   if (
-  donationType === "free" &&
-  (
-    !Number.isSafeInteger(donationUnits) ||
-    donationUnits < 1 ||
-    donationUnits > 10000
-  )
-) {
-  alert("認捐單位數不正確");
-  return;
-}
+    donationType === "free" &&
+    (
+      !Number.isSafeInteger(donationUnits) ||
+      donationUnits < 1 ||
+      donationUnits > 10000
+    )
+  ) {
+    alert("認捐單位數不正確");
+    return;
+  }
 
   setDonationSubmitting(true);
 
@@ -533,15 +554,42 @@ setDonationTotalPages(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-  donorName: name,
-  donorPhone: phone,
-  donorAccountLast5,
-  donationType,
-  units: donationType === "monthly" ? 120 : donationUnits,
+        donorName: name,
+        donorPhone: phone,
 
- needsReceipt: needReceipt,
-donorAddress: needReceipt ? receiptAddress.trim() : "",
-}),
+        // 付款方式
+        paymentMethod,
+
+        // 銀行轉帳才儲存末五碼
+        donorAccountLast5:
+          paymentMethod === "bank_transfer"
+            ? donorAccountLast5.trim()
+            : "",
+
+        // 現金付款資料
+        cashReceivedAmount:
+          paymentMethod === "cash"
+            ? Number(cashReceivedAmount)
+            : 0,
+
+        cashReceiver:
+          paymentMethod === "cash"
+            ? cashReceiver.trim()
+            : "",
+
+        donationType,
+
+        units:
+          donationType === "monthly"
+            ? 120
+            : donationUnits,
+
+        needsReceipt: needReceipt,
+
+        donorAddress: needReceipt
+          ? receiptAddress.trim()
+          : "",
+      }),
     });
 
     const result = await response.json();
@@ -553,15 +601,30 @@ donorAddress: needReceipt ? receiptAddress.trim() : "",
     }
 
     alert(
-      `認捐資料已送出！\n認捐金額：NT$${donationType === "monthly" ? 12000 : donationUnits * 100}\n請等待農場聯繫核對。`
+      `認捐資料已送出！\n認捐金額：NT$${
+        donationType === "monthly"
+          ? 12000
+          : donationUnits * 100
+      }\n付款方式：${
+        paymentMethod === "cash"
+          ? "現金支付"
+          : "銀行轉帳"
+      }\n請等待農場聯繫核對。`
     );
 
     setShowDonationModal(false);
     setDonationStep(1);
+
+    // 清空表單
     setDonorName("");
     setDonorPhone("");
     setDonorAccountLast5("");
     setDonationUnits(1);
+
+    setCashReceivedAmount("");
+    setCashReceiver("");
+    setPaymentMethod("bank_transfer");
+
   } catch (error) {
     console.error("認捐送出失敗：", error);
 
@@ -1709,9 +1772,27 @@ if (!liff.isLoggedIn()) {
                       return;
                     }
 
-                    if (!/^\d{5}$/.test(donorAccountLast5)) {
-                      alert("請輸入正確的 5 位數字帳號末碼");
-                      return;
+                    // 依付款方式驗證資料
+                    if (paymentMethod === "bank_transfer") {
+                      if (!/^\d{5}$/.test(donorAccountLast5)) {
+                        alert("請輸入正確的 5 位數字帳號末碼");
+                        return;
+                      }
+                    }
+
+                    if (paymentMethod === "cash") {
+                      if (!cashReceiver.trim()) {
+                        alert("請輸入收款人員");
+                        return;
+                      }
+
+                      if (
+                        !Number.isSafeInteger(Number(cashReceivedAmount)) ||
+                        Number(cashReceivedAmount) <= 0
+                      ) {
+                        alert("請輸入正確的現金收款金額");
+                        return;
+                      }
                     }
 
                     setDonationStep(2);
@@ -1723,59 +1804,104 @@ if (!liff.isLoggedIn()) {
 
               </div>
             ) : (
-              <div className="space-y-5">
+  <div className="space-y-5">
 
-                <div className="rounded-2xl bg-green-50 p-5">
-                  <h3 className="text-lg font-black text-green-800">
-                    💳 一菜一心公益匯款資訊
-                  </h3>
+    {/* 銀行轉帳資訊 */}
+    {paymentMethod === "bank_transfer" ? (
+      <>
+        <div className="rounded-2xl bg-green-50 p-5">
+          <h3 className="text-lg font-black text-green-800">
+            💳 一菜一心公益匯款資訊
+          </h3>
 
-                  <p className="mt-3 text-sm leading-7 text-gray-700">
-                    收款戶名：九斗休閒農場
-                    <br />
-                    銀行名稱：台灣企銀(新屋)
-                    <br />
-                    銀行代碼：050
-                    <br />
-                    銀行帳號：31512019199
-                  </p>
+          <p className="mt-3 text-sm leading-7 text-gray-700">
+            收款戶名：九斗休閒農場
+            <br />
+            銀行名稱：台灣企銀(新屋)
+            <br />
+            銀行代碼：050
+            <br />
+            銀行帳號：31512019199
+          </p>
 
-                  <div className="mt-4 border-t border-green-200 pt-4">
-                    <p className="text-sm text-gray-600">
-                      本次認捐金額
-                    </p>
+          <div className="mt-4 border-t border-green-200 pt-4">
+            <p className="text-sm text-gray-600">
+              本次認捐金額
+            </p>
 
-                    <p className="mt-1 text-3xl font-black text-orange-600">
-                      NT${donationAmount.toLocaleString("en-US")}
-                    </p>
-                  </div>
-                </div>
+            <p className="mt-1 text-3xl font-black text-orange-600">
+              NT${donationAmount.toLocaleString("en-US")}
+            </p>
+          </div>
+        </div>
 
-                <div className="rounded-xl bg-amber-50 p-4 text-sm leading-7 text-amber-900">
-                  請依照匯款資訊完成轉帳。送出認捐資料後，九斗合作農場將核對實際入帳紀錄，再與您聯絡確認。
-                </div>
+        <div className="rounded-xl bg-amber-50 p-4 text-sm leading-7 text-amber-900">
+          請依照匯款資訊完成轉帳。送出認捐資料後，九斗合作農場將核對實際入帳紀錄，再與您聯絡確認。
+        </div>
+      </>
+    ) : (
+      /* 現金支付確認資訊 */
+      <div className="rounded-2xl border border-orange-200 bg-orange-50 p-5">
 
-                <button
-                  type="button"
-                  onClick={() => setDonationStep(1)}
-                  className="w-full rounded-xl border border-gray-300 py-3 font-bold text-gray-700 hover:bg-gray-50"
-                >
-                  返回修改資料
-                </button>
+        <h3 className="text-lg font-black text-orange-800">
+          💵 現金捐款確認
+        </h3>
 
-                <button
-  type="button"
-  onClick={submitDonation}
-  disabled={donationSubmitting}
-  className="w-full rounded-xl bg-orange-500 py-4 text-lg font-bold text-white shadow-lg hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
->
-  {donationSubmitting
-    ? "資料送出中，請稍候…"
-    : "我已確認，送出認捐資料 💚"}
-</button>
+        <div className="mt-4 space-y-3 text-gray-700">
 
-              </div>
-            )}
+          <div className="flex justify-between">
+            <span>本次認捐金額</span>
+            <span className="font-bold">
+              NT${donationAmount.toLocaleString("en-US")}
+            </span>
+          </div>
+
+          <div className="flex justify-between">
+            <span>現金收款金額</span>
+            <span className="font-bold text-orange-600">
+              NT${Number(cashReceivedAmount).toLocaleString("en-US")}
+            </span>
+          </div>
+
+          <div className="flex justify-between">
+            <span>收款人員</span>
+            <span className="font-bold">
+              {cashReceiver}
+            </span>
+          </div>
+
+        </div>
+
+        <div className="mt-4 rounded-xl bg-white p-3 text-sm leading-7 text-gray-600">
+          已選擇現金支付，不需要銀行轉帳。請確認現金收款金額及收款人員資料正確。
+        </div>
+
+      </div>
+    )}
+
+    {/* 返回修改 */}
+    <button
+      type="button"
+      onClick={() => setDonationStep(1)}
+      className="w-full rounded-xl border border-gray-300 py-3 font-bold text-gray-700 hover:bg-gray-50"
+    >
+      返回修改資料
+    </button>
+
+    {/* 送出認捐 */}
+    <button
+      type="button"
+      onClick={submitDonation}
+      disabled={donationSubmitting}
+      className="w-full rounded-xl bg-orange-500 py-4 text-lg font-bold text-white shadow-lg hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      {donationSubmitting
+        ? "資料送出中，請稍候…"
+        : "我已確認，送出認捐資料 💚"}
+    </button>
+
+  </div>
+)}
 
             <p className="mt-5 text-center text-xs leading-5 text-gray-400">
               您的資料將用於本次公益認捐聯絡與匯款核對。
