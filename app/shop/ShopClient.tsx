@@ -117,7 +117,16 @@ const [donationRecordsTab, setDonationRecordsTab] = useState<
 const [donorName, setDonorName] = useState("");
 const [donorPhone, setDonorPhone] = useState("");
 const [donorAccountLast5, setDonorAccountLast5] = useState("");
+// 認捐付款方式
+const [paymentMethod, setPaymentMethod] = useState<
+  "bank_transfer" | "cash"
+>("bank_transfer");
 
+// 現金收款金額
+const [cashReceivedAmount, setCashReceivedAmount] = useState("");
+
+// 現金收款人員
+const [cashReceiver, setCashReceiver] = useState("");
 // 認捐流程步驟：1 填寫資料、2 查看匯款資訊
 const [donationStep, setDonationStep] = useState<1 | 2>(1);
 const [donationUnits, setDonationUnits] = useState(1);
@@ -1603,31 +1612,104 @@ if (!liff.isLoggedIn()) {
                 </div>
 
                 {/* 轉出帳號末五碼 */}
-                <div>
-                  <label className="mb-2 block font-bold text-gray-700">
-                    轉出銀行帳號末 5 碼{" "}
-                    <span className="text-red-500">*</span>
-                  </label>
+                {/* 付款方式 */}
+<div>
+  <label className="mb-3 block font-bold text-gray-700">
+    付款方式 <span className="text-red-500">*</span>
+  </label>
 
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]{5}"
-                    value={donorAccountLast5}
-                    onChange={(e) =>
-                      setDonorAccountLast5(
-                        e.target.value.replace(/\D/g, "").slice(0, 5)
-                      )
-                    }
-                    placeholder="請輸入 5 位數字"
-                    maxLength={5}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-black placeholder:text-gray-500 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100"
-                  />
+  <div className="grid grid-cols-2 gap-3">
+    <button
+      type="button"
+      onClick={() => setPaymentMethod("bank_transfer")}
+      className={`rounded-xl border-2 p-4 font-bold transition ${
+        paymentMethod === "bank_transfer"
+          ? "border-green-600 bg-green-50 text-green-700"
+          : "border-gray-200 bg-white text-gray-600"
+      }`}
+    >
+      🏦 銀行轉帳
+    </button>
 
-                  <p className="mt-2 text-xs leading-5 text-gray-500">
-                    請填寫實際轉出帳戶的末 5 碼，不是銀行密碼。
-                  </p>
-                </div>
+    <button
+      type="button"
+      onClick={() => setPaymentMethod("cash")}
+      className={`rounded-xl border-2 p-4 font-bold transition ${
+        paymentMethod === "cash"
+          ? "border-green-600 bg-green-50 text-green-700"
+          : "border-gray-200 bg-white text-gray-600"
+      }`}
+    >
+      💵 現金支付
+    </button>
+  </div>
+</div>
+
+{/* 銀行轉帳 */}
+{paymentMethod === "bank_transfer" && (
+  <div>
+    <label className="mb-2 block font-bold text-gray-700">
+      轉出銀行帳號末 5 碼
+      <span className="text-red-500">*</span>
+    </label>
+
+    <input
+      type="text"
+      inputMode="numeric"
+      value={donorAccountLast5}
+      onChange={(e) =>
+        setDonorAccountLast5(
+          e.target.value.replace(/\D/g, "").slice(0, 5)
+        )
+      }
+      placeholder="請輸入 5 位數字"
+      maxLength={5}
+      className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-black placeholder:text-gray-500 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100"
+    />
+
+    <p className="mt-2 text-xs text-gray-500">
+      請填寫實際轉出帳戶的末 5 碼，不是銀行密碼。
+    </p>
+  </div>
+)}
+
+{/* 現金支付 */}
+{paymentMethod === "cash" && (
+  <div className="space-y-4 rounded-xl border border-orange-200 bg-orange-50 p-4">
+    <div>
+      <label className="mb-2 block font-bold text-gray-700">
+        實際收款金額
+        <span className="text-red-500">*</span>
+      </label>
+
+      <input
+        type="number"
+        min="1"
+        step="1"
+        value={cashReceivedAmount}
+        onChange={(e) => setCashReceivedAmount(e.target.value)}
+        placeholder="請輸入實際收到的金額"
+        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-black"
+      />
+    </div>
+
+    <div>
+      <label className="mb-2 block font-bold text-gray-700">
+        收款人員
+        <span className="text-red-500">*</span>
+      </label>
+
+      <input
+        type="text"
+        value={cashReceiver}
+        onChange={(e) => setCashReceiver(e.target.value)}
+        placeholder="請輸入收款人員姓名"
+        maxLength={50}
+        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-black"
+      />
+    </div>
+  </div>
+)}
 
                 {/* 下一步 */}
                 <button
