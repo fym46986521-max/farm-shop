@@ -286,6 +286,7 @@ const amount =
 
     // 依照付款方式進行驗證
 if (paymentMethod === "bank_transfer") {
+  // 銀行轉帳：必須輸入五碼
   if (!/^\d{5}$/.test(donorAccountLast5)) {
     return NextResponse.json(
       { error: "請輸入正確的 5 位數字帳號末碼" },
@@ -294,14 +295,15 @@ if (paymentMethod === "bank_transfer") {
   }
 }
 
-
-
+if (paymentMethod === "cash") {
+  // 現金支付：必須輸入收款人員
   if (!cashReceiver || cashReceiver.length > 50) {
     return NextResponse.json(
       { error: "請輸入正確的現金收款人員" },
       { status: 400 }
     );
   }
+}
 
 
     if (
