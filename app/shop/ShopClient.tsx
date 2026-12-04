@@ -523,13 +523,6 @@ setDonationTotalPages(
       return;
     }
 
-    if (
-      !Number.isSafeInteger(Number(cashReceivedAmount)) ||
-      Number(cashReceivedAmount) <= 0
-    ) {
-      alert("請輸入正確的現金收款金額");
-      return;
-    }
   }
 
   // 認捐單位數驗證
@@ -1786,20 +1779,13 @@ if (!liff.isLoggedIn()) {
                         return;
                       }
 
-                      if (
-                        !Number.isSafeInteger(Number(cashReceivedAmount)) ||
-                        Number(cashReceivedAmount) <= 0
-                      ) {
-                        alert("請輸入正確的現金收款金額");
-                        return;
-                      }
                     }
 
                     setDonationStep(2);
                   }}
                   className="w-full rounded-xl bg-green-600 py-4 text-lg font-bold text-white shadow-lg transition hover:bg-green-700"
                 >
-                  下一步：查看匯款資訊
+                  下一步：查看捐贈資訊
                 </button>
 
               </div>

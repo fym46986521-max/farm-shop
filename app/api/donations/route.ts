@@ -294,16 +294,7 @@ if (paymentMethod === "bank_transfer") {
   }
 }
 
-if (paymentMethod === "cash") {
-  if (
-    !Number.isSafeInteger(cashReceivedAmount) ||
-    cashReceivedAmount <= 0
-  ) {
-    return NextResponse.json(
-      { error: "請輸入正確的現金收款金額" },
-      { status: 400 }
-    );
-  }
+
 
   if (!cashReceiver || cashReceiver.length > 50) {
     return NextResponse.json(
@@ -311,7 +302,7 @@ if (paymentMethod === "cash") {
       { status: 400 }
     );
   }
-}
+
 
     if (
   donationType === "free" &&
