@@ -1280,7 +1280,7 @@ if (!liff.isLoggedIn()) {
         : "border-orange-200 bg-white text-orange-600"
     }`}
   >
-    💚 每月定期捐款
+    💚 一年期捐款
   </button>
 </div>
 
@@ -1293,12 +1293,12 @@ if (!liff.isLoggedIn()) {
 ) : (
   <div className="rounded-xl border border-orange-200 bg-orange-50 p-4">
     <p className="font-bold text-orange-800">
-      每月定期捐款方案
+      一年期捐款方案
     </p>
     <p className="mt-2 text-sm leading-7 text-gray-700">
       一次銀行轉帳 NT$12,000，經農場管理員確認收到款項後，
       將安排為期 12 個月的公益捐款紀錄。
-      每月捐款 NT$1,000，首月從捐款當日開始記錄，
+      每月捐款 NT$1,000，首月從捐款當日或次月1日開始記錄，
       後續月份於每月 1 日記錄。
     </p>
   </div>
@@ -1678,7 +1678,7 @@ if (!liff.isLoggedIn()) {
   <div className="space-y-4 rounded-xl border border-orange-200 bg-orange-50 p-4">
     <div>
       <label className="mb-2 block font-bold text-gray-700">
-        實際收款金額
+        捐款金額
         <span className="text-red-500">*</span>
       </label>
 
@@ -1688,7 +1688,7 @@ if (!liff.isLoggedIn()) {
         step="1"
         value={cashReceivedAmount}
         onChange={(e) => setCashReceivedAmount(e.target.value)}
-        placeholder="請輸入實際收到的金額"
+        placeholder="請輸入要捐款的金額"
         className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-black"
       />
     </div>
@@ -1703,7 +1703,7 @@ if (!liff.isLoggedIn()) {
         type="text"
         value={cashReceiver}
         onChange={(e) => setCashReceiver(e.target.value)}
-        placeholder="請輸入收款人員姓名"
+        placeholder="請輸入收取您捐款人員/領隊姓名(請直接跟人員/領隊確認)"
         maxLength={50}
         className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-black"
       />
